@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FLAMES & Love Calculator 💖</title>
+  <style>
+    * { margin: 0; padding: 0; font-family: Arial, sans-serif; box-sizing: border-box; }
+    body {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-height: 100vh;
+      background: url("img/bg.jpg"); background-size: cover; background-repeat: no-repeat;
+      color: black;
+    }
+    .box {
+      width: 350px; margin: 20px; padding: 20px;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+    h2 { text-align: center; margin-bottom: 15px; }
+    .inputbox { margin-bottom: 12px; }
+    .inputbox input {
+      width: 100%; padding: 10px; border: 1px solid #aaa;
+      border-radius: 8px; outline: none;
+    }
+    button {
+      width: 100%; padding: 10px;
+      background: #ff4d6d; border: none; border-radius: 8px;
+      color: white; font-size: 16px; cursor: pointer;
+    }
+    button:hover { background: #e84160; }
+    .result {
+      text-align: center; margin-top: 12px; font-weight: bold; font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- FLAMES Game -->
+  <div class="box">
+    <h2>🔥 FLAMES Game</h2>
+    <div class="inputbox">
+      <input type="text" id="flamesName1" placeholder="Enter Your Name"/>
+    </div>
+    <div class="inputbox">
+      <input type="text" id="flamesName2" placeholder="Enter Partner's Name"/>
+    </div>
+    <button id="flamesBtn">Check FLAMES</button>
+    <div id="flamesResult" class="result"></div>
+  </div>
+
+  <!-- Love Calculator -->
+  <div class="box">
+    <h2>💖 Love Calculator</h2>
+    <div class="inputbox">
+      <input type="text" id="loveName1" placeholder="Enter Your Name"/>
+    </div>
+    <div class="inputbox">
+      <input type="text" id="loveName2" placeholder="Enter Partner's Name"/>
+    </div>
+    <button id="loveBtn">Calculate Love %</button>
+    <div id="loveResult" class="result"></div>
+  </div>
+
+  <script type="module">
+    // Import Firebase
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
+    import { getDatabase, ref, set, push } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-database.js";
+
+    // ✅ Your Firebase config
+    const firebaseConfig = {
+      apiKey: "AIzaSyDL4nA7-NM7YbvMQqflgOKXrSatW9xURco",
+      authDomain: "jhkluw.firebaseapp.com",
+      databaseURL: "https://jhkluw-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "jhkluw",
+      storageBucket: "jhkluw.firebasestorage.app",
+      messagingSenderId: "268978750407",
+      appId: "1:268978750407:web:0def5f3cec4d56bef48fe2",
+      measurementId: "G-JSW8D505TL"
+    };
+
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);  // ✅ FIXED: db was missing
+
+    // FLAMES Logic
+    function flamesGame(name1, name2) {
+      let a = name1.toLowerCase().replace(/\s+/g,"");
+      let b = name2.toLowerCase().replace(/\s+/g,"");
+      for(let i=0;i<a.length;i++){
+        if(b.includes(a[i])) {
+          b = b.replace(a[i],'');
+          a = a.replace(a[i],'');
+          i--;
+        }
+      }
+      let count = a.length + b.length;
+      let flames = ["Friends","Love","Affection","Marriage","Enemies","Siblings"];
+      while(flames.length > 1){
+        let cut = (count % flames.length) - 1;
+        if(cut >= 0) flames = flames.slice(cut+1).concat(flames.slice(0,cut));
+        else flames.pop();
+      }
+      return flames[0];
+    }
+
+    // Love Calculator Logic
+    function loveCalculator(name1, name2) {
+      if(!name1 || !name2) return "0%";
+      let percent = Math.floor(Math.random()*41) + 60; // 60–100%
+      return percent + "%";
+    }
+
+    // Save FLAMES Result to Firebase
+    function saveFlamesResult(name1, name2, result) {
+      const userRef = push(ref(db, "flamesResults"));
+      set(userRef, { name1, name2, flamesResult: result, timestamp: Date.now() });
+    }
+
+    // Save Love Result to Firebase
+    function saveLoveResult(name1, name2, percent) {
+      const loveRef = push(ref(db, "loveResults"));
+      set(loveRef, { name1, name2, lovePercent: percent, timestamp: Date.now() });
+    }
+
+    // Events
+    document.getElementById("flamesBtn").addEventListener("click", () => {
+      let n1 = document.getElementById("flamesName1").value.trim();
+      let n2 = document.getElementById("flamesName2").value.trim();
+      if(!n1 || !n2){ alert("Enter both names!"); return; }
+      let result = flamesGame(n1, n2);
+      document.getElementById("flamesResult").innerText = "Result: " + result;
+      saveFlamesResult(n1, n2, result);
+    });
+
+    document.getElementById("loveBtn").addEventListener("click", () => {
+      let n1 = document.getElementById("loveName1").value.trim();
+      let n2 = document.getElementById("loveName2").value.trim();
+      if(!n1 || !n2){ alert("Enter both names!"); return; }
+      let percent = loveCalculator(n1, n2);
+      document.getElementById("loveResult").innerText = "Love Score: " + percent;
+      saveLoveResult(n1, n2, percent);
+    });
+  </script>
+</body>
+</html>
